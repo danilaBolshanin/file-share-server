@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM shared_links WHERE expiration_date < NOW()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "5acbe0a8fbd845561dbbee10914ea55fd18a20b7e266aa33f4f2dcf8f5df999f"
+}

@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: ${POSTGRES_CONTAINER_NAME:-postgres-fsh}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: ${POSTGRES_INITDB_ARGS:--encoding=UTF8 --locale=C}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data_fsh:${POSTGRES_DATA_PATH:-/var/lib/postgresql}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - postgres_network_fsh
+
+  migrator:
+      build:
+        context: .
+        dockerfile: Dockerfile.migrator
+      container_name: ${MIGRATOR_CONTAINER_NAME:-migrator}
+      restart: "no"
+      depends_on:
+        postgres:
+          condition: service_healthy
+      environment:
+        DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+        RUST_LOG: info
+      volumes:
+        - ./migrations:/app/migrations:ro
+      networks:
+        - postgres_network_fsh
+
+  server:
+      build:
+        context: .
+        dockerfile: Dockerfile
+      container_name: ${SERVER_CONTAINER_NAME:-server-fsh}
+      restart: unless-stopped
+      depends_on:
+        postgres:
+          condition: service_healthy
+        migrator:
+          condition: service_completed_successfully
+      environment:
+        DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+        JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+        JWT_MAXAGE: ${JWT_MAXAGE}
+        APP_PORT: ${APP_PORT:-3000}
+        CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      volumes:
+        - private_keys_fsh:/app/assets/private_keys
+      ports:
+        - "${APP_PORT:-3000}:3000"
+      networks:
+        - postgres_network_fsh
+
+volumes:
+  postgres_data_fsh:
+    driver: local
+    name: ${POSTGRES_VOLUME_NAME:-postgres_data_fsh}
+  private_keys_fsh:
+    driver: local
+    name: private_keys_fsh
+
+networks:
+  postgres_network_fsh:
+    driver: bridge
+    name: ${POSTGRES_NETWORK_NAME:-postgres_network_fsh}

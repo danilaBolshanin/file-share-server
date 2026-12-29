@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        DELETE FROM files f\n        WHERE NOT EXISTS (\n            SELECT 1 FROM shared_links sl WHERE sl.file_id = f.id\n        )\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "1f1245428dd7a592ebbf818c58319772537c165de0918e2b75ca1672131784b5"
+}

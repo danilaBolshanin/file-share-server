@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT id, file_id, recipient_user_id, password, expiration_date, created_at\n        FROM shared_links\n        WHERE id = $1\n          AND recipient_user_id = $2\n          AND expiration_date > NOW()\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "recipient_user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "recipient_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "password",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "password"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expiration_date",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "expiration_date"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shared_links",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b38d89a3a7dec787a32a4a8a602402149194250e0044bc525383fd8a80ebefbb"
+}

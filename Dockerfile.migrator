@@ -1,0 +1,21 @@
+FROM rust:alpine AS builder
+
+RUN apk add --no-cache musl-dev
+RUN cargo install sqlx-cli --locked --no-default-features --features rustls,postgres
+
+FROM alpine:3.21
+
+COPY --from=builder /usr/local/cargo/bin/sqlx /usr/local/bin/sqlx
+RUN printf '%s\n' \
+  '#!/bin/sh' \
+  'set -eu' \
+  'echo "[migrator] Running pending migrations..."' \
+  'sqlx migrate run --source /app/migrations' \
+  'echo "[migrator] Current migration status:"' \
+  'sqlx migrate info --source /app/migrations' \
+  'echo "[migrator] Done."' \
+  > /usr/local/bin/run-migrations.sh \
+  && chmod +x /usr/local/bin/run-migrations.sh
+
+WORKDIR /app
+ENTRYPOINT ["sqlx"]
